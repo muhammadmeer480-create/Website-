@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paradise English Coaching Center</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f1f5f9;padding:10px}
+.card{background:white;border-radius:14px;padding:14px;max-width:1100px;margin:auto;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+h1{text-align:center;color:#0f172a;margin:0;font-size:22px}
+p.center{text-align:center;color:#f97316;font-weight:bold;margin:4px 0 2px}
+p.sub{text-align:center;color:#64748b;margin:0 0 12px;font-size:13px}
+input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:8px;font-size:15px}
+button{width:100%;padding:12px;border:none;border-radius:10px;background:#f97316;color:white;font-size:16px;font-weight:bold;margin-bottom:8px;cursor:pointer}
+button.sync{background:#16a34a}
+button.small{width:auto;padding:6px 12px;font-size:13px;margin:0}
+.scroll{overflow:auto;border:1px solid #e2e8f0;border-radius:10px}
+table{border-collapse:collapse;min-width:850px;width:100%}
+th,td{border:1px solid #e2e8f0;padding:8px;text-align:center;font-size:13px}
+th{background:#0f172a;color:white}
+td.name{text-align:left;font-weight:bold;min-width:170px;white-space:nowrap}
+.cell{cursor:pointer;font-weight:bold}
+.P{background:#dcfce7;color:#166534}
+.A{background:#fee2e2;color:#991b1b}
+.OFF{background:#f1f5f9;color:#94a3b8}
+.del{color:red;cursor:pointer;font-size:16px}
+.legend{text-align:center;font-size:12px;color:#64748b;margin-top:8px}
+.feeInput{width:80px;padding:6px;text-align:center}
+#status{text-align:center;font-weight:bold;color:#16a34a;margin:6px 0;min-height:20px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>🎓 Paradise English Coaching Center</h1>
+<p class="center">ATTENDANCE REGISTER</p>
+<p class="sub" id="monthText"></p>
+<select id="monthSelect" onchange="changeMonth()"></select>
+<input id="name" placeholder="Student Name">
+<input id="fees" placeholder="Monthly Fees" type="number">
+<button onclick="addStudent()">Add Student ✅</button>
+<button class="sync" onclick="syncToSheet()">☁️ Sync to Google Sheet</button>
+<div id="status"></div>
+<div class="scroll"><table id="table"></table></div>
+<p class="legend">Tap box - P = Present | A = Absent | Fri & Sun = OFF | Fees Received me rakam likhein</p>
+</div>
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyC6cpCHE8XSem_LWnVb7kKFvQEpyMQXpsKJViQpC-59Wi1j-g6wYIPFPdOE9A7f3Jo/exec";
+let defaultStudents=[
+{name:"Hadi Bhand",fees:"600"},{name:"Hassnain Bhand",fees:"600"},{name:"Niaz Bakhar",fees:"800"},
+{name:"Mujbeeb Brikhayani",fees:"1000"},{name:"Ghulam Nabi",fees:"1000"},{name:"Faizan Bhand",fees:"1000"},
+{name:"Hassan Nawaz",fees:"1200"},{name:"Hussain Nawaz",fees:"800"},{name:"Imran Ramzan",fees:"1200"},
+{name:"Javed Ramzan",fees:"800"},{name:"Abdul Ghani",fees:"800"},{name:"Rafique Khokhar",fees:"1000"},
+{name:"Ehsan Bilawal",fees:"800"},{name:"Abdul Kareem",fees:"1000"},{name:"Abdul Wahab",fees:"1000"},
+{name:"Abdul Hakeem",fees:"1000"},{name:"Awais Shahani",fees:"500"},{name:"Awais Rodhnani",fees:"800"},
+{name:"Naqibullah Solangi",fees:"800"},{name:"Zunair",fees:"1000"},{name:"Sumair Solangi",fees:"800"},
+{name:"Yaseen Moryo",fees:"800"},{name:"Zameer Nagar Khan",fees:"800"},{name:"Jameel Rodhnani",fees:"700"},
+{name:"Abdul Rahaman Chandio",fees:"800"},{name:"Imran Shahdino",fees:"1000"},{name:"Faiz Khokhar",fees:"1000"},
+{name:"Rahamatullah Roshan",fees:"800"},{name:"Abbas Gulshan",fees:"800"},{name:"Farhana Gulzar",fees:"900"},
+{name:"Faraz Gulzar",fees:"900"},{name:"Zameer Gul Bahar",fees:"900"},{name:"Ghulam Rasool",fees:"1000"},
+{name:"Muhammad Jamali",fees:"800"},{name:"Ahmed Jamali",fees:"800"},{name:"Shahnawaz Shahani",fees:"800"},
+{name:"Amir Khuda Bux",fees:"700"},{name:"Shahnawaz",fees:"800"},{name:"Abdul Rahaman Rodhnani",fees:"500"}
+];
+let students = JSON.parse(localStorage.getItem('paradise_v4')||'null') || defaultStudents;
+let att = JSON.parse(localStorage.getItem('paradise_att_v4')||'{}');
+let feesData = JSON.parse(localStorage.getItem('paradise_fees_v4')||'{}');
+let months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+let now=new Date();
+let curYear=now.getFullYear(), curMonth=now.getMonth();
+let sel=document.getElementById('monthSelect');
+for(let y=2025;y<=2027;y++){for(let m=0;m<12;m++){let o=document.createElement('option');o.value=y+'-'+m;o.text=(months[m]+' '+y);if(y==curYear&&m==curMonth)o.selected=true;sel.appendChild(o);}}
+function changeMonth(){let v=sel.value.split('-');curYear=+v[0];curMonth=+v[1];render();}
+function daysInMonth(){return new Date(curYear,curMonth+1,0).getDate();}
+function save(){localStorage.setItem('paradise_v4',JSON.stringify(students));localStorage.setItem('paradise_att_v4',JSON.stringify(att));localStorage.setItem('paradise_fees_v4',JSON.stringify(feesData));render();}
+function addStudent(){
+let n=document.getElementById('name').value.trim();
+let f=document.getElementById('fees').value.trim();
+if(!n){alert('Please enter name');return;}
+students.push({name:n,fees:f});
+document.getElementById('name').value='';document.getElementById('fees').value='';
+save();
+}
+function toggle(i,d){
+let day=new Date(curYear,curMonth,d).getDay();
+if(day==0||day==6) return;
+let s=students[i];
+let key=curYear+'-'+curMonth+'-'+s.name+'-'+d;
+if(!att[key]) att[key]='P';
+else if(att[key]=='P') att[key]='A';
+else delete att[key];
+save();
+}
+function del(i){if(confirm('Delete '+students[i].name+'?')){students.splice(i,1);save();}}
+function updateFees(name,val){
+let key=curYear+'-'+curMonth+'-'+name;
+if(!feesData[key]) feesData[key]={received:"",date:""};
+feesData[key].received=val;
+feesData[key].date=new Date().toLocaleDateString();
+localStorage.setItem('paradise_fees_v4',JSON.stringify(feesData));
+}
+function render(){
+document.getElementById('monthText').innerText=months[curMonth]+' '+curYear+' | Total Students: '+students.length;
+let days=daysInMonth();
+let h='<tr><th class="name">Student Name</th><th>Fees</th><th>Received</th>';
+for(let d=1;d<=days;d++) h+='<th>'+d+'</th>';
+h+='<th>Total P</th><th>X</th></tr>';
+students.forEach((s,i)=>{
+let total=0;h+='<tr><td class="name">'+(i+1)+'. '+s.name+'</td><td>'+(s.fees||'0')+'</td>';
+let fkey=curYear+'-'+curMonth+'-'+s.name;
+let frec=(feesData[fkey]&&feesData[fkey].received)||'';
+h+='<td><input class="feeInput" type="number" value="'+frec+'" onchange="updateFees(\''+s.name.replace(/'/g,"")+'\',this.value)"></td>';
+for(let d=1;d<=days;d++){
+let day=new Date(curYear,curMonth,d).getDay();
+if(day==0||day==6){h+='<td class="cell OFF">OFF</td>';continue;}
+let key=curYear+'-'+curMonth+'-'+s.name+'-'+d;let v=att[key]||'';if(v=='P')total++;
+h+='<td class="cell '+v+'" onclick="toggle('+i+','+d+')">'+v+'</td>';}
+h+='<td><b>'+total+'</b></td><td class="del" onclick="del('+i+')">✕</td></tr>';
+});
+document.getElementById('table').innerHTML=h;
+}
+async function syncToSheet(){
+document.getElementById('status').innerText='Syncing... Please wait';
+try{
+let payload={year:curYear,monthNum:curMonth,students:students,att:att,feesData:feesData};
+await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)});
+document.getElementById('status').innerText='✅ Saved to Google Sheet! Sheet khol ke check karein';
+}catch(e){document.getElementById('status').innerText='❌ Error: '+e.message;}
+}
+render();
+</script>
+</body>
+</html>
