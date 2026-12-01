@@ -111,8 +111,11 @@ let frec=(feesData[fkey]&&feesData[fkey].received)||'';
 h+='<td><input class="feeInput" type="number" value="'+frec+'" onchange="updateFees(\''+s.name.replace(/'/g,"")+'\',this.value)"></td>';
 for(let d=1;d<=days;d++){
 let day=new Date(curYear,curMonth,d).getDay();
-if(day==0||day==6){h+='<td class="cell OFF">OFF</td>';continue;}
-let key=curYear+'-'+curMonth+'-'+s.name+'-'+d;let v=att[key]||'';if(v=='P')total++;
+let dStr=String(d).padStart(2,'0')+'/'+String(curMonth+1).padStart(2,'0')+'/'+curYear;let hols=JSON.parse(localStorage.getItem('myHolidays')||localStorage.getItem('holidays')||'[]');let isHol=hols.some(h=>(h.date||h)===dStr);if(day==0||day==6||isHol){h+='<td class="cell OFF'
+let hols=JSON.parse(localStorage.getItem('myHolidays')||localStorage.getItem('holidays')||'[]');
+let isHol=hols.some(h=>(h.date||h)===dStr);
+if(day==0||day==6||isHol){h+='<td class="cell OFF">OFF</td>';continue;}let key=curYear+'-'+curMonth+'-'+s.name+'-'+d;let v=att[key]||'';if(v=='P')total++;let key=curYear+'-'+curMonth+'-'+s.name+'-'+d;let v=(attData[key]||'P');let key=curYear+'-'+curMonth+'-'+s.name+'-'+d;let v=(attData[key]||'P');
+    let key=curYear+'-'+curMonth+'-'+s.name+'-'+d;let v=(attData[key]||'P');                                                                                                                                                                                                                                                       
 h+='<td class="cell '+v+'" onclick="toggle('+i+','+d+')">'+v+'</td>';}
 h+='<td><b>'+total+'</b></td><td class="del" onclick="del('+i+')">✕</td></tr>';
 });
