@@ -128,5 +128,40 @@ document.getElementById('status').innerText='✅ Saved to Google Sheet! Sheet kh
 }
 render();
 </script>
-</body>
+<div id="pinBox" style="background:white;padding:15px;border-radius:10px;margin:10px;text-align:center">
+<h3>Admin Login</h3>
+<input id="pinInput" type="password" placeholder="PIN likho" style="width:90%;padding:10px">
+<br><br>
+<button onclick="checkPin()" style="padding:10px;width:90%;background:#007bff;color:white;border:none;border-radius:8px">Login</button>
+<br><br>
+<button onclick="showRec()" style="background:none;border:none;color:blue">PIN Bhool Gaye?</button>
+<p id="pinMsg"></p>
+<div id="recBox" style="display:none">
+<input id="bdayInput" placeholder="Birthday DD/MM/YYYY" style="width:90%;padding:10px">
+<br><br>
+<button onclick="checkBday()" style="padding:10px;width:90%">Check</button>
+</div>
+</div>
+
+<div id="holidayBox" style="display:none;background:#fff3cd;padding:15px;border-radius:10px;margin:10px">
+<h3>Holiday Add Karo</h3>
+<input id="holDate" placeholder="Date - 15/12/2026" style="width:90%;padding:10px"><br><br>
+<input id="holReason" placeholder="Wajah - Eid" style="width:90%;padding:10px"><br><br>
+<button onclick="saveHol()" style="padding:10px;width:90%;background:#ff9800;color:white;border:none;border-radius:8px">Holiday Save Karo</button>
+<div id="holList"></div>
+<p style="font-size:12px">Saturday / Sunday Auto OFF hai</p>
+</div>
+
+<script>
+const ROZ_PIN="324262";
+const MASTER_PIN="03002674";
+const SECRET_BDAY="24/07/1997";
+let hols=JSON.parse(localStorage.getItem("hols")||"[]");
+function checkPin(){let p=document.getElementById("pinInput").value;if(p===ROZ_PIN||p===MASTER_PIN){document.getElementById("pinBox").style.display="none";document.getElementById("holidayBox").style.display="block";alert("Welcome Admin!");}else{document.getElementById("pinMsg").innerText="Galat PIN";}}
+function showRec(){document.getElementById("recBox").style.display="block";}
+function checkBday(){if(document.getElementById("bdayInput").value===SECRET_BDAY){document.getElementById("pinBox").style.display="none";document.getElementById("holidayBox").style.display="block";alert("Sahi hai!");}else alert("Galat Birthday");}
+function saveHol(){let d=document.getElementById("holDate").value;let r=document.getElementById("holReason").value;if(!d||!r) return alert("Date aur Wajah dono likho");hols.push({date:d,reason:r});localStorage.setItem("hols",JSON.stringify(hols));showHols();}
+function showHols(){let h="";hols.forEach(x=>{h+=`<p><b>${x.date}</b> - OFF - ${x.reason}</p>`;});document.getElementById("holList").innerHTML=h;}
+showHols();
+</script>/body>
 </html>
