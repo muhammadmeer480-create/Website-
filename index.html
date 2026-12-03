@@ -1,159 +1,43 @@
 <!DOCTYPE html>
-<html lang="ur">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Paradise English Coaching Center</title>
+<title>Paradise English Coaching Center - ATTENDANCE REGISTER</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#f1f5f9;padding:10px}
-.card{background:#fff;border-radius:14px;padding:14px;max-width:1000px;margin:auto;box-shadow:0 2px 10px rgba(0,0,0,.1)}
-h1{text-align:center;color:#0f172a;margin:0;font-size:22px}
-p.center{text-align:center;color:#f97316;font-weight:bold;margin:4px 0 2px}
-p.sub{text-align:center;color:#64748b;margin:0 0 12px;font-size:13px}
-input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:8px;font-size:15px}
-button{width:100%;padding:12px;border:none;border-radius:10px;background:#f97316;color:#fff;font-size:16px;font-weight:bold;margin-bottom:8px;cursor:pointer}
-button.green{background:#16a34a} button.blue{background:#2563eb} button.red{background:#dc2626} button.gray{background:#64748b}
-.row{display:flex;gap:8px}.row>*{flex:1}
-.scroll{overflow:auto;border:1px solid #e2e8f0;border-radius:10px}
-table{border-collapse:collapse;min-width:750px;width:100%}
-th,td{border:1px solid #e2e8f0;padding:8px;text-align:center;font-size:13px;min-width:38px}
-th{background:#0f172a;color:#fff}
-td.name{text-align:left;font-weight:bold;min-width:170px;white-space:nowrap}
-.cell{cursor:pointer;font-weight:bold}
-.P{background:#dcfce7}.A{background:#fee2e2}.L{background:#fef9c3}
-.OFF{background:#e2e8f0;color:#64748b}
-.hidden{display:none}
-.holidayBox{background:#fff7ed;border:1px solid #fed7aa;padding:10px;border-radius:10px;font-size:14px;margin:8px 0}
+body{margin:0;background:#f0f2f5;padding:10px}
+.header{background:#1a73e8;color:#fff;padding:15px;border-radius:10px;text-align:center}
+.header h2{margin:0;font-size:20px}
+.header p{margin:5px 0 0;font-size:13px}
+.controls{background:#fff;padding:12px;border-radius:10px;margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.controls input,.controls select,.controls button{padding:10px;border-radius:8px;border:1px solid #ddd;font-size:14px}
+.controls button{background:#1a73e8;color:#fff;border:none;font-weight:bold;cursor:pointer}
+.controls button.green{background:#0f9d58}
+.controls button.red{background:#d93025}
+.holiday-box{background:#fff3cd;border:1px solid #ffc107;padding:12px;border-radius:10px;margin-top:10px;text-align:center}
+.holiday-box b{color:#856404}
+.table-wrap{background:#fff;border-radius:10px;margin-top:10px;overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:600px}
+th,td{border:1px solid #ddd;padding:8px;text-align:center;font-size:13px;min-width:45px}
+th{background:#1a73e8;color:#fff;position:sticky;top:0}
+td.name{text-align:left;min-width:150px;font-weight:bold;position:sticky;left:0;background:#fff}
+.holiday-col{background:#ffe082 !important;color:#7a5c00}
+.present{background:#d4edda}
+.absent{background:#f8d7da}
+.btn{padding:5px 8px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold}
+.btn-p{background:#0f9d58;color:#fff}
+.btn-a{background:#d93025;color:#fff}
+.btn-h{background:#ff9800;color:#fff}
+.legend{background:#fff;padding:10px;border-radius:10px;margin-top:10px;font-size:13px;text-align:center}
 </style>
 </head>
 <body>
-<div id="loginBox" class="card" style="max-width:400px;margin-top:50px">
-<h1>🎓 Paradise Coaching</h1><p class="center">ATTENDANCE REGISTER</p>
-<input id="loginPin" type="password" placeholder="Roz ka PIN likhen - 1111">
-<button onclick="doLogin()">Login</button>
-<p style="text-align:center;font-size:13px;color:#64748b">Roz PIN: 1111 | Admin PIN: 9999</p>
+
+<div class="header">
+<h2>Paradise English Coaching Center</h2>
+<p>ATTENDANCE REGISTER - <span id="monthLabel">December 2026</span> | Total: <span id="totalCount">0</span></p>
 </div>
-<div id="appBox" class="card hidden">
-<h1>🎓 Paradise English Coaching Center</h1>
-<p class="center">ATTENDANCE REGISTER</p>
-<p class="sub" id="monthText"></p>
-<div class="row">
-<button class="blue" onclick="changeMonth(-1)">◀ Pichla</button>
-<input id="monthInput" type="month">
-<button class="blue" onclick="changeMonth(1)">Agla ▶</button>
-</div>
-<input id="name" placeholder="Naya Student Name">
-<input id="fees" placeholder="Monthly Fees" type="number">
-<button onclick="addStudent()">Add Student ✅</button>
-<div class="row">
-<input id="holDate" type="date">
-<input id="holName" placeholder="Holiday - Eid, etc">
-<button class="green" onclick="addHoliday()">+ Holiday Add</button>
-</div>
-<div id="holidayList" class="holidayBox"></div>
-<div class="scroll"><table id="table"></table></div>
-<p style="text-align:center;font-size:12px;color:#64748b">Tap: P → A → L | Saturday / Sunday / Holiday = OFF</p>
-<div class="row">
-<button class="green" onclick="saveToGoogleSheet()">Google Sheet Me Save ☁️</button>
-<button class="blue" onclick="downloadBackup()">Backup Download</button>
-</div>
-<input id="sheetURL" placeholder="Google Sheet Web App URL yahan paste karen">
-<p style="font-size:12px;color:#64748b;text-align:center">Pehli baar URL dalna hai, phir hamesha save hoga.</p>
-<div class="row">
-<button class="gray" onclick="showAdmin(true)">Admin Panel</button>
-<button class="red" onclick="logout()">Logout</button>
-</div>
-</div>
-<div id="adminBox" class="card hidden" style="max-width:400px">
-<h1>Admin Panel</h1>
-<input id="adminPin" type="password" placeholder="Admin PIN - 9999">
-<button onclick="doAdmin()">Admin Login</button>
-<div id="adminArea" class="hidden">
-<h3>Student Delete</h3><div id="staffList"></div>
-<h3>Holiday Delete</h3><div id="holList"></div>
-<button class="red" onclick="clearAll()">Sab Data Delete</button>
-</div>
-<button class="gray" onclick="showAdmin(false)">Wapis</button>
-</div>
-<script>
-let LOGIN_PIN="1111", ADMIN_PIN="9999";
-let defaultStudents=[
-{name:"Hadi Bhand",fees:"600"},{name:"Hassnain Bhand",fees:"600"},{name:"Niaz Bakhar",fees:"800"},
-{name:"Mujbeeb Brikhayani",fees:"1000"},{name:"Ghulam Nabi",fees:"1000"},{name:"Faizan Bhand",fees:"1000"},
-{name:"Hassan Nawaz",fees:"1200"},{name:"Hussain Nawaz",fees:"800"},{name:"Imran Ramzan",fees:"1200"},
-{name:"Javed Ramzan",fees:"800"},{name:"Abdul Ghani",fees:"800"},{name:"Rafique Khokhar",fees:"1000"},
-{name:"Ehsan Bilawal",fees:"800"},{name:"Abdul Kareem",fees:"1000"},{name:"Abdul Wahab",fees:"1000"},
-{name:"Abdul Hakeem",fees:"1000"},{name:"Awais Shahani",fees:"500"},{name:"Awais Rodhnani",fees:"800"},
-{name:"Naqibullah Solangi",fees:"800"},{name:"Zunair",fees:"1000"},{name:"Sumair Solangi",fees:"800"},
-{name:"Yaseen Moryo",fees:"800"},{name:"Zameer Nagar Khan",fees:"800"},{name:"Jameel Rodhnani",fees:"700"},
-{name:"Abdul Rahaman Chandio",fees:"800"},{name:"Imran Shahdino",fees:"1000"},{name:"Faiz Khokhar",fees:"1000"},
-{name:"Rahamatullah Roshan",fees:"800"},{name:"Abbas Gulshan",fees:"800"},{name:"Farhana Gulzar",fees:"900"},
-{name:"Faraz Gulzar",fees:"900"},{name:"Zameer Gul Bahar",fees:"900"},{name:"Ghulam Rasool",fees:"1000"},
-{name:"Muhammad Jamali",fees:"800"},{name:"Ahmed Jamali",fees:"800"},{name:"Shahnawaz Shahani",fees:"800"},
-{name:"Amir Khuda Bux",fees:"700"},{name:"Shahnawaz",fees:"800"},{name:"Abdul Rahaman Rodhnani",fees:"500"}
-];
-let students=JSON.parse(localStorage.getItem("paradise_students")||'null')||defaultStudents;
-let att=JSON.parse(localStorage.getItem("paradise_att")||'{}');
-let holidays=JSON.parse(localStorage.getItem("paradise_holidays")||'[]');
-let sheetURL=localStorage.getItem("paradise_sheetURL")||"";
-let now=new Date(); let curYear=now.getFullYear(), curMonth=now.getMonth()+1;
-function pad(n){return String(n).padStart(2,'0');}
-function save(){localStorage.setItem("paradise_students",JSON.stringify(students));localStorage.setItem("paradise_att",JSON.stringify(att));localStorage.setItem("paradise_holidays",JSON.stringify(holidays));localStorage.setItem("paradise_sheetURL",sheetURL);}
-function doLogin(){if(document.getElementById("loginPin").value===LOGIN_PIN){document.getElementById("loginBox").classList.add("hidden");document.getElementById("appBox").classList.remove("hidden");document.getElementById("monthInput").value=curYear+"-"+pad(curMonth);document.getElementById("sheetURL").value=sheetURL;render();}else alert("Ghalat PIN!");}
-function logout(){location.reload();}
-function changeMonth(d){curMonth+=d;if(curMonth<1){curMonth=12;curYear--;}if(curMonth>12){curMonth=1;curYear++;}document.getElementById("monthInput").value=curYear+"-"+pad(curMonth);render();}
-document.getElementById("monthInput").addEventListener("change",e=>{let v=e.target.value.split("-");curYear=+v[0];curMonth=+v[1];render();});
-function addStudent(){let n=document.getElementById("name").value.trim();let f=document.getElementById("fees").value.trim();if(!n)return alert("Naam likhen");students.push({name:n,fees:f});document.getElementById("name").value="";document.getElementById("fees").value="";save();render();}
-function addHoliday(){
-  let d=document.getElementById("holDate").value;
-  let n=document.getElementById("holName").value.trim()||"Holiday";
-  if(!d)return alert("Date chunen");
-  let p=d.split("-"); let key=pad(p[2])+"/"+pad(p[1])+"/"+p[0];
-  if(holidays.find(h=>h.date===key))return alert("Ye Holiday pehle se hai");
-  holidays.push({date:key,name:n}); document.getElementById("holName").value=""; save(); render(); alert("Ho gaya! Ab sheet me us din OFF likha aayega - "+key+" - "+n);
-}
-function isHoliday(d){let key=pad(d)+"/"+pad(curMonth)+"/"+curYear;return holidays.find(h=>h.date===key);}
-function render(){
-  let months=["January","February","March","April","May","June","July","August","September","October","November","December"];
-  document.getElementById("monthText").innerText=months[curMonth-1]+" "+curYear+" | Total: "+students.length;
-  document.getElementById("holidayList").innerHTML=holidays.length?"<b> Holidays:</b> "+holidays.map(h=>h.date+" - "+h.name).join(" | "):"<b>Holidays:</b> Koi nahi";
-  let days=new Date(curYear,curMonth,0).getDate();
-  let h='<tr><th class="name">Student Name</th><th>Fees</th>';
-  for(let d=1;d<=days;d++){let dt=new Date(curYear,curMonth-1,d);h+='<th>'+d+'<br><small>'+["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][dt.getDay()]+'</small></th>';}
-  h+='<th>Total P</th><th>X</th></tr>';
-  students.forEach((s,i)=>{
-    let total=0; h+='<tr><td class="name">'+(i+1)+'. '+s.name+'</td><td>'+(s.fees||'0')+'</td>';
-    for(let d=1;d<=days;d++){
-      let dt=new Date(curYear,curMonth-1,d); let day=dt.getDay(); let hol=isHoliday(d);
-      if(day===0||day===6||hol){h+='<td class="cell OFF">OFF</td>';continue;}
-      let key=curYear+'-'+curMonth+'-'+i+'-'+d; let v=att[key]||''; if(v==='P')total++;
-      h+='<td class="cell '+v+'" onclick="toggle('+i+','+d+')">'+v+'</td>';
-    }
-    h+='<td><b>'+total+'</b></td><td style="color:red;cursor:pointer" onclick="del('+i+')">✕</td></tr>';
-  });
-  document.getElementById("table").innerHTML=h;
-}
-function toggle(i,d){let key=curYear+'-'+curMonth+'-'+i+'-'+d;let cur=att[key]||'';att[key]=cur===''?'P':cur==='P'?'A':cur==='A'?'L':'';save();render();}
-function del(i){if(confirm("Delete "+students[i].name+"?")){students.splice(i,1);save();render();}}
-function showAdmin(show){document.getElementById("adminBox").classList.toggle("hidden",!show);if(show)renderAdmin();}
-function doAdmin(){if(document.getElementById("adminPin").value===ADMIN_PIN){document.getElementById("adminArea").classList.remove("hidden");renderAdmin();}else alert("Ghalat Admin PIN!");}
-function renderAdmin(){
-  document.getElementById("staffList").innerHTML=students.map((s,i)=>s.name+' <button class="red" onclick="del('+i+')">Delete</button>').join("<br>");
-  document.getElementById("holList").innerHTML=holidays.map((hh,i)=>hh.date+" - "+hh.name+' <button class="red" onclick="delHol('+i+')">Delete</button>').join("<br>");
-}
-function delHol(i){holidays.splice(i,1);save();render();renderAdmin();}
-function clearAll(){if(confirm("Sab delete?")){localStorage.clear();location.reload();}}
-function downloadBackup(){
-  let csv="Student,Fees,Date,Status\n";
-  students.forEach((s,i)=>{for(let d=1;d<=new Date(curYear,curMonth,0).getDate();d++){let dt=new Date(curYear,curMonth-1,d);let hol=isHoliday(d);let st=(dt.getDay()===0||dt.getDay()===6||hol)?"OFF":(att[curYear+'-'+curMonth+'-'+i+'-'+d]||"");csv+=s.name+","+s.fees+","+d+"/"+curMonth+"/"+curYear+","+st+"\n";}});
-  let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="Paradise_"+curMonth+"_"+curYear+".csv";a.click();
-}
-function saveToGoogleSheet(){
-  sheetURL=document.getElementById("sheetURL").value.trim(); save();
-  if(!sheetURL)return alert("Pehle Google Sheet ka Web App URL dalen");
-  fetch(sheetURL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({students,att,holidays,month:curMonth,year:curYear})}).then(()=>alert("Google Sheet me bhej diya gaya!")).catch(()=>alert("Error - URL check karen"));
-}
-</script>
-</body>
-</html>
+
+<div class="controls">
+<input type="text"
