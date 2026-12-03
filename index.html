@@ -16,28 +16,116 @@ body{margin:0;background:#f0f2f5;padding:10px}
 .controls button.green{background:#0f9d58}
 .controls button.red{background:#d93025}
 .holiday-box{background:#fff3cd;border:1px solid #ffc107;padding:12px;border-radius:10px;margin-top:10px;text-align:center}
-.holiday-box b{color:#856404}
 .table-wrap{background:#fff;border-radius:10px;margin-top:10px;overflow:auto}
 table{border-collapse:collapse;width:100%;min-width:600px}
 th,td{border:1px solid #ddd;padding:8px;text-align:center;font-size:13px;min-width:45px}
-th{background:#1a73e8;color:#fff;position:sticky;top:0}
-td.name{text-align:left;min-width:150px;font-weight:bold;position:sticky;left:0;background:#fff}
-.holiday-col{background:#ffe082 !important;color:#7a5c00}
+th{background:#1a73e8;color:#fff}
+td.name{text-align:left;min-width:150px;font-weight:bold}
+.holiday-col{background:#ffe082 !important}
 .present{background:#d4edda}
 .absent{background:#f8d7da}
 .btn{padding:5px 8px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:bold}
 .btn-p{background:#0f9d58;color:#fff}
 .btn-a{background:#d93025;color:#fff}
 .btn-h{background:#ff9800;color:#fff}
-.legend{background:#fff;padding:10px;border-radius:10px;margin-top:10px;font-size:13px;text-align:center}
 </style>
 </head>
 <body>
-
 <div class="header">
 <h2>Paradise English Coaching Center</h2>
-<p>ATTENDANCE REGISTER - <span id="monthLabel">December 2026</span> | Total: <span id="totalCount">0</span></p>
+<p>ATTENDANCE REGISTER - <span id="monthLabel">December 2026</span> | Total: <span id="totalCount">39</span></p>
 </div>
-
 <div class="controls">
-<input type="text"
+<input type="text" id="studentName" placeholder="Naya Student ka Naam likho">
+<button class="green" onclick="addStudent()">+ Add Student</button>
+<input type="month" id="monthPicker" value="2026-12" onchange="changeMonth()">
+</div>
+<div class="holiday-box">
+<b>🏖️ HOLIDAY OPTION</b><br>
+<span style="font-size:13px">Kisi bhi Date ke oopar <b>orange HOLIDAY</b> button dabao. Holiday lag jayega. Dobara dabao to Holiday hat jayega.</span>
+<div id="holidayList" style="margin-top:8px;font-size:13px"></div>
+</div>
+<div class="table-wrap"><table id="attTable"></table></div>
+<div class="controls">
+<button class="red" onclick="deleteLastStudent()">Last Student Delete Karo</button>
+<button onclick="clearAll()">Reset Attendance</button>
+</div>
+<script>
+let students = [];
+try{ students = JSON.parse(localStorage.getItem('paradise_v2_students') || '[]'); }catch(e){ students=[]; }
+let attendance = {};
+try{ attendance = JSON.parse(localStorage.getItem('paradise_v2_attendance') || '{}'); }catch(e){ attendance={}; }
+let holidays = [];
+try{ holidays = JSON.parse(localStorage.getItem('paradise_v2_holidays') || '[]'); }catch(e){ holidays=[]; }
+let currentMonth = '2026-12';
+try{ currentMonth = localStorage.getItem('paradise_v2_month') || '2026-12'; }catch(e){}
+if(!students || students.length===0){
+  students=[];
+  for(let i=1;i<=39;i++){ students.push('Student '+i); }
+  save();
+}
+document.getElementById('monthPicker').value = currentMonth;
+function save(){
+  try{
+    localStorage.setItem('paradise_v2_students', JSON.stringify(students));
+    localStorage.setItem('paradise_v2_attendance', JSON.stringify(attendance));
+    localStorage.setItem('paradise_v2_holidays', JSON.stringify(holidays));
+    localStorage.setItem('paradise_v2_month', currentMonth);
+  }catch(e){}
+}
+function changeMonth(){ currentMonth=document.getElementById('monthPicker').value; save(); render(); }
+function getDays(){ let p=currentMonth.split('-').map(Number); return new Date(p[0],p[1],0).getDate(); }
+function key(si,day){ return currentMonth+'-'+si+'-'+day; }
+function hKey(day){ return currentMonth+'-'+day; }
+function toggleHoliday(day){
+  let k=hKey(day);
+  if(holidays.includes(k)){ if(confirm(day+' ki Holiday HATA du?')){ holidays=holidays.filter(x=>x!==k); } }
+  else{ if(confirm(day+' ko HOLIDAY laga du?')){ holidays.push(k); } }
+  save(); render();
+}
+function removeHoliday(day){ holidays=holidays.filter(x=>x!==hKey(day)); save(); render(); }
+function mark(si,day,val){
+  if(holidays.includes(hKey(day))){ alert('Ye din Holiday hai! Pehle Holiday hatao.'); return; }
+  attendance[key(si,day)]=val; save(); render();
+}
+function addStudent(){
+  let n=document.getElementById('studentName').value.trim();
+  if(!n){ alert('Naam likho pehle'); return; }
+  students.push(n); document.getElementById('studentName').value=''; save(); render();
+}
+function deleteLastStudent(){ if(!confirm('Last student delete kar du?')) return; students.pop(); save(); render(); }
+function clearAll(){ if(!confirm('Sari attendance clear kar du?')) return; attendance={}; save(); render(); }
+function render(){
+  let days=getDays();
+  let p=currentMonth.split('-').map(Number);
+  let monthName=new Date(p[0],p[1]-1,1).toLocaleString('en',{month:'long',year:'numeric'});
+  document.getElementById('monthLabel').textContent=monthName;
+  document.getElementById('totalCount').textContent=students.length;
+  let hl=document.getElementById('holidayList');
+  let thisH=holidays.filter(h=>h.startsWith(currentMonth+'-')).map(h=>parseInt(h.split('-')[2])).sort((a,b)=>a-b);
+  if(thisH.length===0){ hl.innerHTML='<span style="color:green">Is mahine me koi Holiday nahi hai.</span>'; }
+  else{ hl.innerHTML='Holidays: '+thisH.map(d=> d+' <button class="btn" style="background:#d93025;color:#fff" onclick="removeHoliday('+d+')">❌ Hatao</button>').join(' '); }
+  let html='<tr><th class="name">Student Name</th>';
+  for(let d=1;d<=days;d++){
+    let isH=holidays.includes(hKey(d));
+    html+='<th class="'+(isH?'holiday-col':'')+'">'+d+'<br><button class="btn btn-h" onclick="toggleHoliday('+d+')">'+(isH?'Hatao':'Holiday')+'</button></th>';
+  }
+  html+='<th>Total P</th></tr>';
+  students.forEach((name,si)=>{
+    let totalP=0;
+    html+='<tr><td class="name">'+(si+1)+'. '+name+'</td>';
+    for(let d=1;d<=days;d++){
+      let isH=holidays.includes(hKey(d));
+      let v=attendance[key(si,d)]||'';
+      if(v==='P') totalP++;
+      if(isH){ html+='<td class="holiday-col">H</td>'; }
+      else{ html+='<td class="'+(v==='P'?'present':v==='A'?'absent':'')+'"><button class="btn btn-p" onclick="mark('+si+','+d+',\'P\')">P</button> <button class="btn btn-a" onclick="mark('+si+','+d+',\'A\')">A</button><div>'+v+'</div></td>'; }
+    }
+    html+='<td><b>'+totalP+'</b></td></tr>';
+  });
+  document.getElementById('attTable').innerHTML=html;
+}
+render();
+</script>
+</body>
+</html>
