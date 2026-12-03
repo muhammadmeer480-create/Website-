@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ur">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,45 +7,77 @@
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#f1f5f9;padding:10px}
-.card{background:white;border-radius:14px;padding:14px;max-width:1100px;margin:auto;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+.card{background:#fff;border-radius:14px;padding:14px;max-width:1000px;margin:auto;box-shadow:0 2px 10px rgba(0,0,0,.1)}
 h1{text-align:center;color:#0f172a;margin:0;font-size:22px}
 p.center{text-align:center;color:#f97316;font-weight:bold;margin:4px 0 2px}
 p.sub{text-align:center;color:#64748b;margin:0 0 12px;font-size:13px}
 input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:8px;font-size:15px}
-button{width:100%;padding:12px;border:none;border-radius:10px;background:#f97316;color:white;font-size:16px;font-weight:bold;margin-bottom:8px;cursor:pointer}
-button.sync{background:#16a34a}
-button.small{width:auto;padding:6px 12px;font-size:13px;margin:0}
+button{width:100%;padding:12px;border:none;border-radius:10px;background:#f97316;color:#fff;font-size:16px;font-weight:bold;margin-bottom:8px;cursor:pointer}
+button.green{background:#16a34a} button.blue{background:#2563eb} button.red{background:#dc2626} button.gray{background:#64748b}
+.row{display:flex;gap:8px}.row>*{flex:1}
 .scroll{overflow:auto;border:1px solid #e2e8f0;border-radius:10px}
-table{border-collapse:collapse;min-width:850px;width:100%}
-th,td{border:1px solid #e2e8f0;padding:8px;text-align:center;font-size:13px}
-th{background:#0f172a;color:white}
+table{border-collapse:collapse;min-width:750px;width:100%}
+th,td{border:1px solid #e2e8f0;padding:8px;text-align:center;font-size:13px;min-width:38px}
+th{background:#0f172a;color:#fff}
 td.name{text-align:left;font-weight:bold;min-width:170px;white-space:nowrap}
 .cell{cursor:pointer;font-weight:bold}
-.P{background:#dcfce7;color:#166534}
-.A{background:#fee2e2;color:#991b1b}
-.OFF{background:#f1f5f9;color:#94a3b8}
-.del{color:red;cursor:pointer;font-size:16px}
-.legend{text-align:center;font-size:12px;color:#64748b;margin-top:8px}
-.feeInput{width:80px;padding:6px;text-align:center}
-#status{text-align:center;font-weight:bold;color:#16a34a;margin:6px 0;min-height:20px}
+.P{background:#dcfce7}.A{background:#fee2e2}.L{background:#fef9c3}
+.OFF{background:#e2e8f0;color:#64748b}
+.hidden{display:none}
+.holidayBox{background:#fff7ed;border:1px solid #fed7aa;padding:10px;border-radius:10px;font-size:14px;margin:8px 0}
 </style>
 </head>
 <body>
-<div class="card">
+<div id="loginBox" class="card" style="max-width:400px;margin-top:50px">
+<h1>🎓 Paradise Coaching</h1><p class="center">ATTENDANCE REGISTER</p>
+<input id="loginPin" type="password" placeholder="Roz ka PIN likhen - 1111">
+<button onclick="doLogin()">Login</button>
+<p style="text-align:center;font-size:13px;color:#64748b">Roz PIN: 1111 | Admin PIN: 9999</p>
+</div>
+<div id="appBox" class="card hidden">
 <h1>🎓 Paradise English Coaching Center</h1>
 <p class="center">ATTENDANCE REGISTER</p>
 <p class="sub" id="monthText"></p>
-<select id="monthSelect" onchange="changeMonth()"></select>
-<input id="name" placeholder="Student Name">
+<div class="row">
+<button class="blue" onclick="changeMonth(-1)">◀ Pichla</button>
+<input id="monthInput" type="month">
+<button class="blue" onclick="changeMonth(1)">Agla ▶</button>
+</div>
+<input id="name" placeholder="Naya Student Name">
 <input id="fees" placeholder="Monthly Fees" type="number">
 <button onclick="addStudent()">Add Student ✅</button>
-<button class="sync" onclick="syncToSheet()">☁️ Sync to Google Sheet</button>
-<div id="status"></div>
+<div class="row">
+<input id="holDate" type="date">
+<input id="holName" placeholder="Holiday - Eid, etc">
+<button class="green" onclick="addHoliday()">+ Holiday Add</button>
+</div>
+<div id="holidayList" class="holidayBox"></div>
 <div class="scroll"><table id="table"></table></div>
-<p class="legend">Tap box - P = Present | A = Absent | Fri & Sun = OFF | Fees Received me rakam likhein</p>
+<p style="text-align:center;font-size:12px;color:#64748b">Tap: P → A → L | Saturday / Sunday / Holiday = OFF</p>
+<div class="row">
+<button class="green" onclick="saveToGoogleSheet()">Google Sheet Me Save ☁️</button>
+<button class="blue" onclick="downloadBackup()">Backup Download</button>
+</div>
+<input id="sheetURL" placeholder="Google Sheet Web App URL yahan paste karen">
+<p style="font-size:12px;color:#64748b;text-align:center">Pehli baar URL dalna hai, phir hamesha save hoga.</p>
+<div class="row">
+<button class="gray" onclick="showAdmin(true)">Admin Panel</button>
+<button class="red" onclick="logout()">Logout</button>
+</div>
+</div>
+<div id="adminBox" class="card hidden" style="max-width:400px">
+<h1>Admin Panel</h1>
+<input id="adminPin" type="password" placeholder="Admin PIN - 9999">
+<button onclick="doAdmin()">Admin Login</button>
+<div id="adminArea" class="hidden">
+<h3>Student Delete</h3><div id="staffList"></div>
+<h3>Holiday Delete</h3><div id="holList"></div>
+<button class="red" onclick="clearAll()">Sab Data Delete</button>
+</div>
+<button class="gray" onclick="showAdmin(false)">Wapis</button>
 </div>
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyC6cpCHE8XSem_LWnVb7kKFvQEpyMQXpsKJViQpC-59Wi1j-g6wYIPFPdOE9A7f3Jo/exec";
+let LOGIN_PIN="1111", ADMIN_PIN="9999";
 let defaultStudents=[
 {name:"Hadi Bhand",fees:"600"},{name:"Hassnain Bhand",fees:"600"},{name:"Niaz Bakhar",fees:"800"},
 {name:"Mujbeeb Brikhayani",fees:"1000"},{name:"Ghulam Nabi",fees:"1000"},{name:"Faizan Bhand",fees:"1000"},
@@ -61,110 +93,67 @@ let defaultStudents=[
 {name:"Muhammad Jamali",fees:"800"},{name:"Ahmed Jamali",fees:"800"},{name:"Shahnawaz Shahani",fees:"800"},
 {name:"Amir Khuda Bux",fees:"700"},{name:"Shahnawaz",fees:"800"},{name:"Abdul Rahaman Rodhnani",fees:"500"}
 ];
-let students = JSON.parse(localStorage.getItem('paradise_v4')||'null') || defaultStudents;
-let att = JSON.parse(localStorage.getItem('paradise_att_v4')||'{}');
-let feesData = JSON.parse(localStorage.getItem('paradise_fees_v4')||'{}');
-let months=["January","February","March","April","May","June","July","August","September","October","November","December"];
-let now=new Date();
-let curYear=now.getFullYear(), curMonth=now.getMonth();
-let sel=document.getElementById('monthSelect');
-for(let y=2025;y<=2027;y++){for(let m=0;m<12;m++){let o=document.createElement('option');o.value=y+'-'+m;o.text=(months[m]+' '+y);if(y==curYear&&m==curMonth)o.selected=true;sel.appendChild(o);}}
-function changeMonth(){let v=sel.value.split('-');curYear=+v[0];curMonth=+v[1];render();}
-function daysInMonth(){return new Date(curYear,curMonth+1,0).getDate();}
-function save(){localStorage.setItem('paradise_v4',JSON.stringify(students));localStorage.setItem('paradise_att_v4',JSON.stringify(att));localStorage.setItem('paradise_fees_v4',JSON.stringify(feesData));render();}
-function addStudent(){
-let n=document.getElementById('name').value.trim();
-let f=document.getElementById('fees').value.trim();
-if(!n){alert('Please enter name');return;}
-students.push({name:n,fees:f});
-document.getElementById('name').value='';document.getElementById('fees').value='';
-save();
+let students=JSON.parse(localStorage.getItem("paradise_students")||'null')||defaultStudents;
+let att=JSON.parse(localStorage.getItem("paradise_att")||'{}');
+let holidays=JSON.parse(localStorage.getItem("paradise_holidays")||'[]');
+let sheetURL=localStorage.getItem("paradise_sheetURL")||"";
+let now=new Date(); let curYear=now.getFullYear(), curMonth=now.getMonth()+1;
+function pad(n){return String(n).padStart(2,'0');}
+function save(){localStorage.setItem("paradise_students",JSON.stringify(students));localStorage.setItem("paradise_att",JSON.stringify(att));localStorage.setItem("paradise_holidays",JSON.stringify(holidays));localStorage.setItem("paradise_sheetURL",sheetURL);}
+function doLogin(){if(document.getElementById("loginPin").value===LOGIN_PIN){document.getElementById("loginBox").classList.add("hidden");document.getElementById("appBox").classList.remove("hidden");document.getElementById("monthInput").value=curYear+"-"+pad(curMonth);document.getElementById("sheetURL").value=sheetURL;render();}else alert("Ghalat PIN!");}
+function logout(){location.reload();}
+function changeMonth(d){curMonth+=d;if(curMonth<1){curMonth=12;curYear--;}if(curMonth>12){curMonth=1;curYear++;}document.getElementById("monthInput").value=curYear+"-"+pad(curMonth);render();}
+document.getElementById("monthInput").addEventListener("change",e=>{let v=e.target.value.split("-");curYear=+v[0];curMonth=+v[1];render();});
+function addStudent(){let n=document.getElementById("name").value.trim();let f=document.getElementById("fees").value.trim();if(!n)return alert("Naam likhen");students.push({name:n,fees:f});document.getElementById("name").value="";document.getElementById("fees").value="";save();render();}
+function addHoliday(){
+  let d=document.getElementById("holDate").value;
+  let n=document.getElementById("holName").value.trim()||"Holiday";
+  if(!d)return alert("Date chunen");
+  let p=d.split("-"); let key=pad(p[2])+"/"+pad(p[1])+"/"+p[0];
+  if(holidays.find(h=>h.date===key))return alert("Ye Holiday pehle se hai");
+  holidays.push({date:key,name:n}); document.getElementById("holName").value=""; save(); render(); alert("Ho gaya! Ab sheet me us din OFF likha aayega - "+key+" - "+n);
 }
-function toggle(i,d){
-let day=new Date(curYear,curMonth,d).getDay();
-if(day==0||day==6) return;
-let s=students[i];
-let key=curYear+'-'+curMonth+'-'+s.name+'-'+d;
-if(!att[key]) att[key]='P';
-else if(att[key]=='P') att[key]='A';
-else delete att[key];
-save();
-}
-function del(i){if(confirm('Delete '+students[i].name+'?')){students.splice(i,1);save();}}
-function updateFees(name,val){
-let key=curYear+'-'+curMonth+'-'+name;
-if(!feesData[key]) feesData[key]={received:"",date:""};
-feesData[key].received=val;
-feesData[key].date=new Date().toLocaleDateString();
-localStorage.setItem('paradise_fees_v4',JSON.stringify(feesData));
-}
+function isHoliday(d){let key=pad(d)+"/"+pad(curMonth)+"/"+curYear;return holidays.find(h=>h.date===key);}
 function render(){
-document.getElementById('monthText').innerText=months[curMonth]+' '+curYear+' | Total Students: '+students.length;
-let days=daysInMonth();
-let h='<tr><th class="name">Student Name</th><th>Fees</th><th>Received</th>';
-for(let d=1;d<=days;d++) h+='<th>'+d+'</th>';
-h+='<th>Total P</th><th>X</th></tr>';
-students.forEach((s,i)=>{
-let total=0;h+='<tr><td class="name">'+(i+1)+'. '+s.name+'</td><td>'+(s.fees||'0')+'</td>';
-let fkey=curYear+'-'+curMonth+'-'+s.name;
-let frec=(feesData[fkey]&&feesData[fkey].received)||'';
-h+='<td><input class="feeInput" type="number" value="'+frec+'" onchange="updateFees(\''+s.name.replace(/'/g,"")+'\',this.value)"></td>';
-for(let d=1;d<=days;d++){
-let day=new Date(curYear,curMonth,d).getDay();
-let dStr=String(d).padStart(2,'0')+'/'+String(curMonth+1).padStart(2,'0')+'/'+curYear;let hols=JSON.parse(localStorage.getItem('myHolidays')||localStorage.getItem('holidays')||'[]');let isHol=hols.some(h=>(h.date||h)===dStr);if(day==0||day==6||isHol){h+='<td class="cell OFF'
-let hols=JSON.parse(localStorage.getItem('myHolidays')||localStorage.getItem('holidays')||'[]');
-let isHol=hols.some(h=>(h.date||h)===dStr);
-if(day==0||day==6||isHol){h+='<td class="cell OFF">OFF</td>';continue;}let key=curYear+'-'+curMonth+'-'+s.name+'-'+d;let v=att[key]||'';if(v=='P')total++;let key=curYear+'-'+curMonth+'-'+s.name+'-'+d;let v=(attData[key]||'P');let key=curYear+'-'+curMonth+'-'+s.name+'-'+d;let v=(attData[key]||'P');
-    let key=curYear+'-'+curMonth+'-'+s.name+'-'+d;let v=(attData[key]||'P');                                                                                                                                                                                                                                                       
-h+='<td class="cell '+v+'" onclick="toggle('+i+','+d+')">'+v+'</td>';}
-h+='<td><b>'+total+'</b></td><td class="del" onclick="del('+i+')">✕</td></tr>';
-});
-document.getElementById('table').innerHTML=h;
+  let months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  document.getElementById("monthText").innerText=months[curMonth-1]+" "+curYear+" | Total: "+students.length;
+  document.getElementById("holidayList").innerHTML=holidays.length?"<b> Holidays:</b> "+holidays.map(h=>h.date+" - "+h.name).join(" | "):"<b>Holidays:</b> Koi nahi";
+  let days=new Date(curYear,curMonth,0).getDate();
+  let h='<tr><th class="name">Student Name</th><th>Fees</th>';
+  for(let d=1;d<=days;d++){let dt=new Date(curYear,curMonth-1,d);h+='<th>'+d+'<br><small>'+["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][dt.getDay()]+'</small></th>';}
+  h+='<th>Total P</th><th>X</th></tr>';
+  students.forEach((s,i)=>{
+    let total=0; h+='<tr><td class="name">'+(i+1)+'. '+s.name+'</td><td>'+(s.fees||'0')+'</td>';
+    for(let d=1;d<=days;d++){
+      let dt=new Date(curYear,curMonth-1,d); let day=dt.getDay(); let hol=isHoliday(d);
+      if(day===0||day===6||hol){h+='<td class="cell OFF">OFF</td>';continue;}
+      let key=curYear+'-'+curMonth+'-'+i+'-'+d; let v=att[key]||''; if(v==='P')total++;
+      h+='<td class="cell '+v+'" onclick="toggle('+i+','+d+')">'+v+'</td>';
+    }
+    h+='<td><b>'+total+'</b></td><td style="color:red;cursor:pointer" onclick="del('+i+')">✕</td></tr>';
+  });
+  document.getElementById("table").innerHTML=h;
 }
-async function syncToSheet(){
-document.getElementById('status').innerText='Syncing... Please wait';
-try{
-let payload={year:curYear,monthNum:curMonth,students:students,att:att,feesData:feesData};
-await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)});
-document.getElementById('status').innerText='✅ Saved to Google Sheet! Sheet khol ke check karein';
-}catch(e){document.getElementById('status').innerText='❌ Error: '+e.message;}
+function toggle(i,d){let key=curYear+'-'+curMonth+'-'+i+'-'+d;let cur=att[key]||'';att[key]=cur===''?'P':cur==='P'?'A':cur==='A'?'L':'';save();render();}
+function del(i){if(confirm("Delete "+students[i].name+"?")){students.splice(i,1);save();render();}}
+function showAdmin(show){document.getElementById("adminBox").classList.toggle("hidden",!show);if(show)renderAdmin();}
+function doAdmin(){if(document.getElementById("adminPin").value===ADMIN_PIN){document.getElementById("adminArea").classList.remove("hidden");renderAdmin();}else alert("Ghalat Admin PIN!");}
+function renderAdmin(){
+  document.getElementById("staffList").innerHTML=students.map((s,i)=>s.name+' <button class="red" onclick="del('+i+')">Delete</button>').join("<br>");
+  document.getElementById("holList").innerHTML=holidays.map((hh,i)=>hh.date+" - "+hh.name+' <button class="red" onclick="delHol('+i+')">Delete</button>').join("<br>");
 }
-render();
+function delHol(i){holidays.splice(i,1);save();render();renderAdmin();}
+function clearAll(){if(confirm("Sab delete?")){localStorage.clear();location.reload();}}
+function downloadBackup(){
+  let csv="Student,Fees,Date,Status\n";
+  students.forEach((s,i)=>{for(let d=1;d<=new Date(curYear,curMonth,0).getDate();d++){let dt=new Date(curYear,curMonth-1,d);let hol=isHoliday(d);let st=(dt.getDay()===0||dt.getDay()===6||hol)?"OFF":(att[curYear+'-'+curMonth+'-'+i+'-'+d]||"");csv+=s.name+","+s.fees+","+d+"/"+curMonth+"/"+curYear+","+st+"\n";}});
+  let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="Paradise_"+curMonth+"_"+curYear+".csv";a.click();
+}
+function saveToGoogleSheet(){
+  sheetURL=document.getElementById("sheetURL").value.trim(); save();
+  if(!sheetURL)return alert("Pehle Google Sheet ka Web App URL dalen");
+  fetch(sheetURL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({students,att,holidays,month:curMonth,year:curYear})}).then(()=>alert("Google Sheet me bhej diya gaya!")).catch(()=>alert("Error - URL check karen"));
+}
 </script>
-<div id="pinBox" style="background:white;padding:15px;border-radius:10px;margin:10px;text-align:center">
-<h3>Admin Login</h3>
-<input id="pinInput" type="password" placeholder="PIN likho" style="width:90%;padding:10px">
-<br><br>
-<button onclick="checkPin()" style="padding:10px;width:90%;background:#007bff;color:white;border:none;border-radius:8px">Login</button>
-<br><br>
-<button onclick="showRec()" style="background:none;border:none;color:blue">PIN Bhool Gaye?</button>
-<p id="pinMsg"></p>
-<div id="recBox" style="display:none">
-<input id="bdayInput" placeholder="Birthday DD/MM/YYYY" style="width:90%;padding:10px">
-<br><br>
-<button onclick="checkBday()" style="padding:10px;width:90%">Check</button>
-</div>
-</div>
-
-<div id="holidayBox" style="display:none;background:#fff3cd;padding:15px;border-radius:10px;margin:10px">
-<h3>Holiday Add Karo</h3>
-<input id="holDate" placeholder="Date - 15/12/2026" style="width:90%;padding:10px"><br><br>
-<input id="holReason" placeholder="Wajah - Eid" style="width:90%;padding:10px"><br><br>
-<button onclick="saveHol()" style="padding:10px;width:90%;background:#ff9800;color:white;border:none;border-radius:8px">Holiday Save Karo</button>
-<div id="holList"></div>
-<p style="font-size:12px">Saturday / Sunday Auto OFF hai</p>
-</div>
-
-<script>
-const ROZ_PIN="324262";
-const MASTER_PIN="03002674";
-const SECRET_BDAY="24/07/1997";
-let hols=JSON.parse(localStorage.getItem("hols")||"[]");
-function checkPin(){let p=document.getElementById("pinInput").value;if(p===ROZ_PIN||p===MASTER_PIN){document.getElementById("pinBox").style.display="none";document.getElementById("holidayBox").style.display="block";alert("Welcome Admin!");}else{document.getElementById("pinMsg").innerText="Galat PIN";}}
-function showRec(){document.getElementById("recBox").style.display="block";}
-function checkBday(){if(document.getElementById("bdayInput").value===SECRET_BDAY){document.getElementById("pinBox").style.display="none";document.getElementById("holidayBox").style.display="block";alert("Sahi hai!");}else alert("Galat Birthday");}
-function saveHol(){let d=document.getElementById("holDate").value;let r=document.getElementById("holReason").value;if(!d||!r) return alert("Date aur Wajah dono likho");hols.push({date:d,reason:r});localStorage.setItem("hols",JSON.stringify(hols));showHols();}
-function showHols(){let h="";hols.forEach(x=>{h+=`<p><b>${x.date}</b> - OFF - ${x.reason}</p>`;});document.getElementById("holList").innerHTML=h;}
-showHols();
-</script>/body>
+</body>
 </html>
