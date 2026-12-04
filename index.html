@@ -125,7 +125,34 @@ function render(){
   });
   document.getElementById('attTable').innerHTML=html;
 }
-render();
+render();// --- GOOGLE SHEET SYNC ---
+const SHEET_URL = "https://script.google.com/macros/s/AKfycby-CWIJtYMOf-NFrvzWK5MIzd4anzOjReoR2DGlL2e-vlasC-Ild6ygFNWxCFzz3yU/exec";
+
+function syncToSheet(){
+  try{
+    let rows = [];
+    students.forEach((name, si)=>{
+      for(let d=1; d<=days; d++){
+        let v = attendance[key(si,d)] || '';
+        if(v){
+          rows.push({date: d + "/" + (curM+1) + "/" + curY, name: name, fees: "", status: v});
+        }
+      }
+    });
+    if(rows.length===0) return;
+    fetch(SHEET_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({rows: rows})
+    });
+  }catch(e){}
+}
+
+// Har click ke baad auto sync
+document.addEventListener('click', ()=>{
+  setTimeout(syncToSheet, 500);
+});
 </script>
 </body>
 </html>
